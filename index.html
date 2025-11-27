@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abhi Anime | Nepali Cinematic Experience</title>
+<meta name="description" content="Aesthetic Anime Platform - Nepal Edition">
+<style>
+/* --- CORE VARIABLES --- */
+:root {
+  --bg-dark: #0f1219;
+  --bg-panel: #1a1f2e;
+  --accent-primary: #f472b6; /* Soft Neon Pink */
+  --accent-secondary: #22d3ee; /* Cyan */
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --font-main: 'Segoe UI', Roboto, 'Noto Sans JP', sans-serif;
+  --ease-cine: cubic-bezier(0.22, 0.95, 0.32, 1);
+  --grain-url: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+/* --- RESET & BASE --- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family: var(--font-main);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- UTILS --- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+.grain-overlay {
+  position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+  background-image: var(--grain-url);
+  mix-blend-mode: overlay; opacity: 0.4;
+}
+
+/* --- LOADER --- */
+#loader {
+  position: fixed; inset: 0; z-index: 10000;
+  background: var(--bg-dark);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.8s var(--ease-cine), visibility 0.8s;
+}
+.loader-text { font-weight: 700; letter-spacing: 2px; margin-bottom: 20px; font-size: 1.5rem; }
+.loader-bar { width: 200px; height: 2px; background: #333; position: relative; overflow: hidden; }
+.loader-progress {
+  position: absolute; top: 0; left: 0; height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  transition: width 0.3s ease-out;
+}
+body.loaded #loader { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* --- NAV --- */
+nav {
+  position: fixed; top: 0; width: 100%; z-index: 100;
+  padding: 1.5rem 5%;
+  display: flex; justify-content: space-between; align-items: center;
+  background: linear-gradient(180deg, rgba(15,18,25,0.9) 0%, rgba(15,18,25,0) 100%);
+  backdrop-filter: blur(4px);
+}
+.brand { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; color: #fff; text-shadow: 0 0 20px rgba(244,114,182,0.4); }
+.brand span { color: var(--accent-secondary); }
+.nav-links { display: flex; gap: 2rem; }
+.nav-links a {
+  text-decoration: none; color: var(--text-muted); font-size: 0.95rem; font-weight: 600;
+  transition: color 0.3s; position: relative;
+}
+.nav-links a:hover, .nav-links a.active { color: #fff; }
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px;
+  background: var(--accent-primary); transition: width 0.3s var(--ease-cine);
+}
+.nav-links a:hover::after { width: 100%; }
+
+/* --- HERO SECTION (3D) --- */
+.hero {
+  min-height: 90vh;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 8%; position: relative; overflow: hidden;
+  perspective: 1000px;
+}
+.hero-content { flex: 1; z-index: 2; max-width: 600px; opacity: 0; transform: translateY(30px); transition: 1s var(--ease-cine) 0.5s; }
+body.loaded .hero-content { opacity: 1; transform: translateY(0); }
+
+.nepali-tag {
+  display: inline-block; padding: 6px 12px; border-radius: 20px;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  color: var(--accent-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;
+  font-weight: 600; letter-spacing: 0.5px;
+}
+h1 {
+  font-size: clamp(3rem, 6vw, 5rem); line-height: 1.1; margin-bottom: 1.5rem;
+  background: linear-gradient(135deg, #fff 60%, var(--accent-primary));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 2.5rem; max-width: 480px; line-height: 1.6; }
+.btn-cta {
+  padding: 14px 32px; border-radius: 8px; border: none; font-size: 1rem; font-weight: 700;
+  background: #fff; color: #000; cursor: pointer;
+  box-shadow: 0 10px 30px -10px rgba(255,255,255,0.3);
+  transition: transform 0.3s var(--ease-cine), box-shadow 0.3s;
+}
+.btn-cta:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -10px rgba(255,255,255,0.4); }
+
+/* 3D Character Vignette */
+.hero-visual {
+  flex: 1; height: 600px; display: flex; align-items: center; justify-content: center;
+  position: relative; perspective: 1200px; transform-style: preserve-3d;
+}
+.char-container {
+  width: 300px; height: 450px; position: relative;
+  transform-style: preserve-3d;
+  animation: floatIdle 6s ease-in-out infinite;
+}
+.char-layer {
+  position: absolute; inset: 0; border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+}
+/* Abstract CSS Character Layers */
+.layer-back {
+  background: radial-gradient(circle, var(--accent-primary) 0%, transparent 70%);
+  opacity: 0.2; transform: translateZ(-50px) scale(1.2); filter: blur(40px);
+}
+.layer-mid {
+  background: linear-gradient(45deg, #1a1f2e, #0f1219);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  transform: translateZ(0px);
+}
+.layer-front {
+  transform: translateZ(40px);
+  /* SVG Silhouette in CSS */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M50,20 C70,20 80,40 80,60 C80,90 60,100 50,110 C40,100 20,90 20,60 C20,40 30,20 50,20 Z M20,120 L80,120 L90,190 L10,190 Z' fill='%23f1f5f9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center; background-size: contain;
+  filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+}
+.layer-glow {
+  width: 100px; height: 100px; border-radius: 50%;
+  background: var(--accent-secondary);
+  position: absolute; top: -20px; right: -20px;
+  transform: translateZ(60px); filter: blur(30px); opacity: 0.6;
+  mix-blend-mode: screen;
+}
+
+/* --- SECTIONS --- */
+.section { padding: 4rem 5%; opacity: 0; transform: translateY(40px); transition: opacity 0.8s, transform 0.8s; }
+.section.visible { opacity: 1; transform: translateY(0); }
+.section-header { margin-bottom: 2rem; display: flex; align-items: baseline; gap: 1rem; }
+.section-header h2 { font-size: 2.5rem; font-weight: 700; }
+.section-header span { font-size: 1.2rem; color: var(--accent-primary); font-family: 'Times New Roman', serif; font-style: italic; }
+
+/* --- CARD GRID --- */
+.anime-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2rem;
+}
+.card {
+  position: relative; aspect-ratio: 2/3; border-radius: 12px; cursor: pointer;
+  transform-style: preserve-3d; perspective: 1000px;
+  transition: transform 0.1s; /* Quick for mouse tracking */
+}
+.card-inner {
+  position: absolute; inset: 0; border-radius: 12px; overflow: hidden;
+  background: var(--bg-panel);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+  transform-style: preserve-3d;
+  transition: transform 0.4s var(--ease-cine), box-shadow 0.4s;
+}
+.card:hover .card-inner { transform: translateY(-10px); box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+.card-poster {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.6s var(--ease-cine);
+}
+.card:hover .card-poster { transform: scale(1.05); }
+
+/* Card Content Overlay */
+.card-content {
+  position: absolute; bottom: 0; left: 0; width: 100%; padding: 20px;
+  background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+  transform: translateZ(20px); text-align: left;
+}
+.card-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; color: #fff; }
+.card-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; }
+.badge-row { display: flex; gap: 6px; }
+.badge { font-size: 0.7rem; padding: 2px 8px; background: rgba(255,255,255,0.15); border-radius: 4px; backdrop-filter: blur(4px); }
+
+/* Play Icon Overlay */
+.play-overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.3s; transform: translateZ(30px);
+  background: rgba(0,0,0,0.2);
+}
+.card:hover .play-overlay { opacity: 1; }
+.play-btn {
+  width: 50px; height: 50px; background: rgba(255,255,255,0.9); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 20px rgba(255,255,255,0.4);
+}
+.play-btn svg { width: 20px; height: 20px; fill: #000; margin-left: 3px; }
+
+/* --- MODAL --- */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(15,18,25,0.95); backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.4s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+.modal-content {
+  width: 90%; max-width: 1000px; height: 80vh;
+  background: var(--bg-panel); border-radius: 16px; overflow: hidden;
+  display: flex; position: relative;
+  box-shadow: 0 50px 100px -20px rgba(0,0,0,0.7);
+  transform: scale(0.95); opacity: 0; transition: transform 0.5s var(--ease-cine), opacity 0.5s;
+}
+.modal-overlay.open .modal-content { transform: scale(1); opacity: 1; }
+
+.modal-poster-side { flex: 1; position: relative; overflow: hidden; }
+.modal-poster-img { width: 100%; height: 100%; object-fit: cover; }
+.modal-info-side { flex: 1; padding: 3rem; display: flex; flex-direction: column; overflow-y: auto; }
+.modal-close {
+  position: absolute; top: 20px; right: 20px; z-index: 10;
+  background: rgba(255,255,255,0.1); border: none; color: #fff;
+  width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: 0.2s;
+}
+.modal-close:hover { background: var(--accent-primary); }
+
+.modal-meta { color: var(--accent-secondary); font-size: 0.9rem; font-weight: 600; text-transform: uppercase; margin-bottom: 1rem; }
+.modal-h1 { font-size: 3rem; margin-bottom: 0.5rem; line-height: 1; }
+.modal-h2 { font-size: 1.5rem; color: var(--text-muted); font-weight: 300; margin-bottom: 1.5rem; font-family: 'Times New Roman', serif; }
+.modal-desc { line-height: 1.8; color: #cbd5e1; margin-bottom: 2rem; font-size: 1.1rem; }
+.stat-row { display: flex; gap: 2rem; margin-top: auto; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); }
+.stat-item strong { display: block; font-size: 1.5rem; color: var(--text-main); }
+.stat-item span { font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 1px; }
+
+/* --- FOOTER --- */
+footer { text-align: center; padding: 4rem 0; color: var(--text-muted); font-size: 0.9rem; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 4rem; }
+footer span { color: var(--accent-primary); }
+
+/* --- ANIMATIONS --- */
+@keyframes floatIdle {
+  0%, 100% { transform: translateY(0) rotateX(0); }
+  50% { transform: translateY(-15px) rotateX(2deg); }
+}
+
+@media (max-width: 768px) {
+  .hero { flex-direction: column; text-align: center; padding-top: 100px; }
+  .hero-visual { height: 400px; width: 100%; }
+  .char-container { width: 200px; height: 300px; }
+  .modal-content { flex-direction: column; height: 90vh; }
+  .modal-poster-side { height: 300px; flex: none; }
+  .modal-info-side { padding: 1.5rem; }
+  .modal-h1 { font-size: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .char-container { animation: none; }
+  .card-inner, .card, .card-poster { transition: none; transform: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="grain-overlay"></div>
+
+<div id="loader" role="alert" aria-busy="true">
+  <div class="loader-text">ABHI ANIME</div>
+  <div class="loader-bar"><div class="loader-progress" id="loadBar"></div></div>
+</div>
+
+<nav>
+  <div class="brand">Abhi<span>Anime</span></div>
+  <div class="nav-links">
+    <a href="#hero" class="active">Home</a>
+    <a href="#trending">Trending</a>
+    <a href="#foryou">For You</a>
+  </div>
+</nav>
+
+<main>
+  <section id="hero" class="hero">
+    <div class="hero-content">
+      <div class="nepali-tag">काठमाडौं बाट • From Kathmandu</div>
+      <h1>Welcome to the<br>Spirit Realm</h1>
+      <p>Discover Nepal’s finest animation. A curated collection of myth, mountain, and modern soul. नेपालको सांस्कृतिक स्पर्श।</p>
+      <button class="btn-cta" onclick="document.getElementById('trending').scrollIntoView({behavior:'smooth'})">Start Watching</button>
+    </div>
+    
+    <div class="hero-visual">
+      <div class="char-container">
+        <div class="char-layer layer-back"></div>
+        <div class="char-layer layer-mid"></div>
+        <div class="char-layer layer-front" role="img" aria-label="Abhi Anime Mascot"></div>
+        <div class="char-layer layer-glow"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="trending" class="section">
+    <div class="section-header">
+      <h2>Trending Now</h2>
+      <span>लोकप्रिय</span>
+    </div>
+    <div class="anime-grid" id="trendingGrid"></div>
+  </section>
+
+  <section id="foryou" class="section">
+    <div class="section-header">
+      <h2>For You</h2>
+      <span>तपाईंको लागि</span>
+    </div>
+    <div class="anime-grid" id="forYouGrid"></div>
+  </section>
+</main>
+
+<div class="modal-overlay" id="modalOverlay" aria-modal="true" role="dialog">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close modal">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+    <div class="modal-poster-side">
+      <img src="" alt="" class="modal-poster-img" id="mPoster">
+    </div>
+    <div class="modal-info-side">
+      <div class="modal-meta" id="mMeta">2027 • Fantasy</div>
+      <h1 class="modal-h1" id="mTitle">Title</h1>
+      <h2 class="modal-h2" id="mSub">Nepali Title</h2>
+      <p class="modal-desc" id="mDesc">Description goes here...</p>
+      
+      <div class="stat-row">
+        <div class="stat-item">
+          <strong id="mScore">98%</strong>
+          <span>Match</span>
+        </div>
+        <div class="stat-item">
+          <strong>4K</strong>
+          <span>Quality</span>
+        </div>
+        <div class="stat-item">
+          <strong>5.1</strong>
+          <span>Audio</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>नेपाली आत्मा — Abhi Anime &copy; 2027<br>Built with ❤️ in pure HTML/CSS/JS</p>
+</footer>
+
+<script>
+// --- 1. DATA MODEL ---
+const animeList = [
+  {
+    id: 'himal-001',
+    title_en: 'Spirit of Himal',
+    title_np: 'हिमालको आत्मा',
+    subtitle: 'Epic • Mythic',
+    year: 2027,
+    genres: ['Fantasy', 'Adventure'],
+    description: 'A mythic journey through Himalayan passes where ancient spirits guide a lost climber home. Blending folklore and modern determination.',
+    score: 0.98,
+    palette: 0
+  },
+  {
+    id: 'ktm-002',
+    title_en: 'Kathmandu Nights',
+    title_np: 'काठमाडौं रात्री',
+    subtitle: 'Cyberpunk • Noir',
+    year: 2026,
+    genres: ['Sci-Fi', 'Mystery'],
+    description: 'In a neon-lit Thamel of the future, a cyber-monk solves crimes involving rogue AI mandalas.',
+    score: 0.95,
+    palette: 1
+  },
+  {
+    id: 'falls-003',
+    title_en: 'Fallsong',
+    title_np: 'झरना गीत',
+    subtitle: 'Romance • Music',
+    year: 2025,
+    genres: ['Drama', 'Music'],
+    description: 'A gentle story about a musician finding the perfect melody in the roar of the Davis Falls.',
+    score: 0.88,
+    palette: 2
+  },
+  {
+    id: 'lhasa-004',
+    title_en: 'Lhasa Passage',
+    title_np: 'ल्हासा मार्ग',
+    subtitle: 'Historical • Action',
+    year: 2024,
+    genres: ['Action', 'History'],
+    description: 'Caravans of the old silk route face bandits and blizzards in this high-stakes historical thriller.',
+    score: 0.91,
+    palette: 3
+  },
+  {
+    id: 'pokh-005',
+    title_en: 'Pokhara Breezes',
+    title_np: 'पोखरा पवन',
+    subtitle: 'Slice of Life',
+    year: 2027,
+    genres: ['SoL', 'Comedy'],
+    description: 'Three friends start a paragliding school and learn that the hardest thing to navigate is life itself.',
+    score: 0.85,
+    palette: 4
+  },
+  {
+    id: 'moon-006',
+    title_en: 'Moon Temple',
+    title_np: 'चन्द्र मन्दिर',
+    subtitle: 'Supernatural',
+    year: 2026,
+    genres: ['Horror', 'Thriller'],
+    description: 'An ancient temple reveals itself only during the full moon, trapping a group of tourists in a shadow dimension.',
+    score: 0.89,
+    palette: 0
+  },
+  {
+    id: 'gorkha-007',
+    title_en: 'Gorkha Brave',
+    title_np: 'गोर्खा शूरवीर',
+    subtitle: 'War • Legacy',
+    year: 2025,
+    genres: ['Action', 'War'],
+    description: 'The untold story of a legendary platoon defending a ridge against impossible odds.',
+    score: 0.94,
+    palette: 1
+  },
+  {
+    id: 'tamang-008',
+    title_en: 'Tamang Tales',
+    title_np: 'तामाङ कथा',
+    subtitle: 'Anthology',
+    year: 2024,
+    genres: ['Folk', 'Family'],
+    description: 'A beautiful animated anthology bringing indigenous oral histories to vibrant visual life.',
+    score: 0.96,
+    palette: 2
+  },
+  {
+    id: 'anna-009',
+    title_en: 'Annapurna Shadows',
+    title_np: 'अन्नपूर्णाको छाया',
+    subtitle: 'Survival',
+    year: 2027,
+    genres: ['Thriller', 'Nature'],
+    description: 'A solo trekker is stalked by something that isn\'t a snow leopard in the deep Annapurna sanctuary.',
+    score: 0.92,
+    palette: 3
+  }
+];
+
+// --- 2. POSTER GENERATOR (SVG Data URL) ---
+function makePoster(item) {
+  // Palettes: [Top Color, Bottom Color, Accent]
+  const palettes = [
+    ['#4f46e5', '#0f172a', '#f472b6'], // Indigo/Dark/Pink
+    ['#0891b2', '#022c22', '#22d3ee'], // Cyan/Teal/Bright
+    ['#be123c', '#450a0a', '#fb7185'], // Red/DarkRed/Rose
+    ['#7e22ce', '#3b0764', '#c084fc'], // Purple/Dark/Lavender
+    ['#059669', '#064e3b', '#34d399']  // Green
+  ];
+  
+  const p = palettes[item.palette % palettes.length];
+  const title = item.title_en.split(' ')[0].toUpperCase();
+  
+  // Create SVG string
+  const svg = `
+  <svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
+    <defs>
+      <linearGradient id="grad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" style="stop-color:${p[0]};stop-opacity:1" />
+        <stop offset="100%" style="stop-color:${p[1]};stop-opacity:1" />
+      </linearGradient>
+      <filter id="noise">
+        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.1 0"/>
+      </filter>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#grad)"/>
+    <rect width="100%" height="100%" filter="url(#noise)" opacity="0.4"/>
+    
+    <circle cx="200" cy="200" r="120" fill="${p[2]}" opacity="0.2"/>
+    <path d="M0 600 L400 450 L400 600 Z" fill="#000" opacity="0.3"/>
+    <circle cx="200" cy="200" r="80" stroke="${p[2]}" stroke-width="2" fill="none" opacity="0.6"/>
+    
+    <text x="20" y="540" font-family="sans-serif" font-weight="bold" font-size="40" fill="white" letter-spacing="2">${title}</text>
+    <text x="20" y="570" font-family="sans-serif" font-size="16" fill="white" opacity="0.7">${item.year} • ${item.title_np}</text>
+  </svg>`;
+  
+  return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+}
+
+// --- 3. RENDERING ---
+function createCard(item) {
+  const posterUrl = makePoster(item);
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.setAttribute('role', 'button');
+  div.setAttribute('tabindex', '0');
+  div.setAttribute('aria-label', `View details for ${item.title_en}`);
+  
+  div.innerHTML = `
+    <div class="card-inner">
+      <img src="${posterUrl}" alt="${item.title_en} Poster" class="card-poster" loading="lazy">
+      <div class="play-overlay">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+        </div>
+      </div>
+      <div class="card-content">
+        <div class="card-title">${item.title_en}</div>
+        <div class="card-sub">${item.title_np}</div>
+        <div class="badge-row">
+          <span class="badge">${item.year}</span>
+          ${item.genres.map(g => `<span class="badge">${g}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+  
+  // 3D Tilt Event
+  div.addEventListener('mousemove', handleTilt);
+  div.addEventListener('mouseleave', resetTilt);
+  
+  // Click Event
+  div.addEventListener('click', () => openModal(item, posterUrl));
+  div.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') openModal(item, posterUrl);
+  });
+  
+  return div;
+}
+
+function init() {
+  const trendingGrid = document.getElementById('trendingGrid');
+  const forYouGrid = document.getElementById('forYouGrid');
+  
+  // Logic: Trending sorted by score, For You shuffled
+  const trendingData = [...animeList].sort((a,b) => b.score - a.score);
+  const forYouData = [...animeList].sort(() => 0.5 - Math.random());
+  
+  trendingData.forEach(item => trendingGrid.appendChild(createCard(item)));
+  forYouData.forEach(item => forYouGrid.appendChild(createCard(item)));
+  
+  // Intersection Observer for fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  
+  document.querySelectorAll('.section').forEach(sec => observer.observe(sec));
+  
+  // Loader Simulation
+  const bar = document.getElementById('loadBar');
+  setTimeout(() => { bar.style.width = '70%'; }, 200);
+  setTimeout(() => { 
+    bar.style.width = '100%'; 
+    document.body.classList.add('loaded');
+  }, 1200);
+}
+
+// --- 4. INTERACTIONS ---
+
+// 3D Tilt Logic
+function handleTilt(e) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const card = e.currentTarget;
+  const inner = card.querySelector('.card-inner');
+  const rect = card.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  
+  const centerX = rect.width / 2;
+  const centerY = rect.height / 2;
+  
+  const rotateX = ((y - centerY) / centerY) * -10; // Max 10deg
+  const rotateY = ((x - centerX) / centerX) * 10;
+  
+  inner.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+}
+
+function resetTilt(e) {
+  const inner = e.currentTarget.querySelector('.card-inner');
+  inner.style.transform = `rotateX(0) rotateY(0)`;
+}
+
+// Modal Logic
+function openModal(item, posterUrl) {
+  const modal = document.getElementById('modalOverlay');
+  
+  // Populate Data
+  document.getElementById('mPoster').src = posterUrl;
+  document.getElementById('mTitle').innerText = item.title_en;
+  document.getElementById('mSub').innerText = item.title_np;
+  document.getElementById('mMeta').innerText = `${item.year} • ${item.genres.join(', ')}`;
+  document.getElementById('mDesc').innerText = item.description;
+  document.getElementById('mScore').innerText = Math.round(item.score * 100) + '%';
+  
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden'; // Lock scroll
+  
+  // Keyboard trap (simple version)
+  const closeBtn = modal.querySelector('.modal-close');
+  closeBtn.focus();
+}
+
+function closeModal() {
+  const modal = document.getElementById('modalOverlay');
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Close on ESC
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// Run
+window.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
