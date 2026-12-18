@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minimal Water Particles Portfolio</title>
+  <!-- Load Tailwind CSS for clean, responsive minimal styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #ffffff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #waterCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background-color: #ffffff;
+      touch-action: none;
+    }
+
+    /* Hide default color picker chrome cleanly */
+    input[type='color']::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type='color']::-webkit-color-swatch {
+      border: none;
+      border-radius: 9999px;
+    }
+    input[type='color']::-moz-color-swatch {
+      border: none;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 select-none">
+  <!-- Fullscreen Lightweight Water & Ships Canvas -->
+  <canvas id="waterCanvas"></canvas>
+
+  <!-- Centered Portfolio Photo Frame Card -->
+  <!-- pointer-events-none on wrapper lets mouse/touch interact freely with the water around the card -->
+  <main class="fixed inset-0 z-10 flex items-center justify-center p-4 pointer-events-none">
+    <section
+      class="pointer-events-auto w-full max-w-[300px] sm:max-w-[330px] rounded-3xl bg-white/80 backdrop-blur-md border border-slate-200/80 shadow-[0_20px_50px_rgba(15,23,42,0.07)] p-4 sm:p-5 transition-transform duration-300 hover:scale-[1.01]"
+      aria-label="Portfolio Photo Frame"
+    >
+      <!-- Photo Frame with Click-to-Upload -->
+      <label
+        for="photoUpload"
+        class="group relative block w-full aspect-[4/5] rounded-2xl overflow-hidden bg-slate-50 border border-slate-200/80 cursor-pointer"
+        title="Click to upload your photo"
+      >
+        <img
+          id="portfolioPhoto"
+          src="https://placehold.co/600x750/f8fafc/64748b?text=Add+Photo"
+          alt="Portfolio Portrait"
+          class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          onerror="this.src='https://placehold.co/600x750/f8fafc/64748b?text=Portrait';"
+        />
+        <!-- Subtle Hover Overlay -->
+        <div
+          class="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/25 transition-colors duration-200 flex items-center justify-center"
+        >
+          <span
+            class="opacity-0 group-hover:opacity-100 transition-opacity duration-200 px-3.5 py-1.5 rounded-full bg-white/95 text-slate-800 text-xs font-medium shadow-sm"
+          >
+            Change Photo
+          </span>
+        </div>
+        <input
+          id="photoUpload"
+          type="file"
+          accept="image/*"
+          class="hidden"
+          aria-label="Upload portfolio photo"
+        />
+      </label>
+
+      <!-- Minimal Portfolio Text -->
+      <div class="pt-4 pb-1 text-center">
+        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-900">
+          Your Name
+        </h1>
+        <p class="text-xs sm:text-sm font-normal text-slate-500 mt-0.5">
+          Designer &amp; Creative Developer
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Light-Glass Floating Control Bar -->
+  <nav
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white/80 backdrop-blur-md border border-slate-200/80 shadow-[0_8px_30px_rgba(15,23,42,0.08)]"
+    aria-label="Water Color Controls"
+  >
+    <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400 pr-1 hidden sm:inline">
+      Water
+    </span>
+
+    <!-- Preset Color Dots -->
+    <button
+      type="button"
+      class="color-dot w-5 h-5 rounded-full border-2 border-white shadow-sm transition-transform hover:scale-110 focus:outline-none ring-2 ring-slate-300"
+      style="background-color: #0ea5e9;"
+      data-color="#0ea5e9"
+      aria-label="Ocean Blue"
+      title="Ocean Blue"
+    ></button>
+    <button
+      type="button"
+      class="color-dot w-5 h-5 rounded-full border-2 border-white shadow-sm transition-transform hover:scale-110 focus:outline-none"
+      style="background-color: #14b8a6;"
+      data-color="#14b8a6"
+      aria-label="Teal"
+      title="Teal"
+    ></button>
+    <button
+      type="button"
+      class="color-dot w-5 h-5 rounded-full border-2 border-white shadow-sm transition-transform hover:scale-110 focus:outline-none"
+      style="background-color: #6366f1;"
+      data-color="#6366f1"
+      aria-label="Indigo"
+      title="Indigo"
+    ></button>
+    <button
+      type="button"
+      class="color-dot w-5 h-5 rounded-full border-2 border-white shadow-sm transition-transform hover:scale-110 focus:outline-none"
+      style="background-color: #64748b;"
+      data-color="#64748b"
+      aria-label="Slate"
+      title="Slate"
+    ></button>
+    <button
+      type="button"
+      class="color-dot w-5 h-5 rounded-full border-2 border-white shadow-sm transition-transform hover:scale-110 focus:outline-none"
+      style="background-color: #0f172a;"
+      data-color="#0f172a"
+      aria-label="Ink"
+      title="Ink"
+    ></button>
+
+    <div class="w-px h-4 bg-slate-200 mx-0.5"></div>
+
+    <!-- Custom Color Picker -->
+    <label
+      for="customColor"
+      class="relative flex items-center justify-center w-6 h-6 rounded-full border border-slate-200 bg-gradient-to-tr from-sky-400 via-violet-400 to-rose-400 p-[2px] cursor-pointer hover:scale-110 transition-transform"
+      title="Pick custom color"
+    >
+      <input
+        id="customColor"
+        type="color"
+        value="#0ea5e9"
+        class="w-full h-full rounded-full cursor-pointer bg-transparent border-0"
+        aria-label="Custom water color"
+      />
+    </label>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Canvas setup
+      const canvas = document.getElementById('waterCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      // State & configuration
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let particleColor = '#0ea5e9';
+      let animationId = null;
+      let isRunning = false;
+      let time = 0;
+
+      // Dense, lightweight particle arrays (flat typed arrays would be fast too, objects stay crystal clear & light)
+      let particles = [];
+      const PARTICLE_SIZE = 2.2;
+      const GRID_SPACING = 18; // Dense grid while keeping CPU/GPU very low
+
+      // Pointer interaction state
+      const pointer = {
+        x: -9999,
+        y: -9999,
+        radius: 95,
+        radiusSq: 95 * 95,
+        active: false
+      };
+
+      // Ships roaming randomly across the water
+      let ships = [];
+      const SHIP_COUNT = 5;
+
+      // Build dense particle grid
+      function createParticles() {
+        particles = [];
+        const cols = Math.ceil(width / GRID_SPACING) + 1;
+        const rows = Math.ceil(height / GRID_SPACING) + 1;
+        const offsetX = (width - (cols - 1) * GRID_SPACING) * 0.5;
+        const offsetY = (height - (rows - 1) * GRID_SPACING) * 0.5;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const ox = offsetX + c * GRID_SPACING;
+            const oy = offsetY + r * GRID_SPACING;
+            particles.push({
+              ox,
+              oy,
+              x: ox,
+              y: oy,
+              vx: 0,
+              vy: 0,
+              phase: (c * 0.35 + r * 0.45) + Math.random() * 6.28 // For gentle independent random drift
+            });
+          }
+        }
+      }
+
+      // Helper to pick a random destination inside the viewport
+      function randomDestination() {
+        const pad = 40;
+        return {
+          x: pad + Math.random() * Math.max(10, width - pad * 2),
+          y: pad + Math.random() * Math.max(10, height - pad * 2)
+        };
+      }
+
+      // Create minimal top-down ships
+      function createShips() {
+        ships = [];
+        for (let i = 0; i < SHIP_COUNT; i++) {
+          const start = randomDestination();
+          const dest = randomDestination();
+          ships.push({
+            x: start.x,
+            y: start.y,
+            tx: dest.x,
+            ty: dest.y,
+            angle: Math.atan2(dest.y - start.y, dest.x - start.x),
+            speed: 0.55 + Math.random() * 0.45,
+            size: 0.85 + Math.random() * 0.4,
+            wakeRadius: 58,
+            wakeRadiusSq: 58 * 58,
+            wake: [] // Lightweight trail points
+          });
+        }
+      }
+
+      // Resize canvas crisply for Retina/high-DPI screens
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        createParticles();
+        if (ships.length === 0) {
+          createShips();
+        }
+      }
+
+      // Update roaming ships & draw subtle wakes + minimal hulls
+      function updateAndDrawShips() {
+        for (let i = 0; i < ships.length; i++) {
+          const s = ships[i];
+          const dx = s.tx - s.x;
+          const dy = s.ty - s.y;
+          const dist = Math.hypot(dx, dy);
+
+          // Pick a new random destination when close
+          if (dist < 40) {
+            const next = randomDestination();
+            s.tx = next.x;
+            s.ty = next.y;
+          }
+
+          // Smoothly steer angle toward destination
+          const targetAngle = Math.atan2(dy, dx);
+          let angleDiff = targetAngle - s.angle;
+          while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+          while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+          s.angle += angleDiff * 0.025;
+
+          // Move forward
+          s.x += Math.cos(s.angle) * s.speed;
+          s.y += Math.sin(s.angle) * s.speed;
+
+          // Record lightweight wake point every few frames
+          if (Math.floor(time * 60) % 5 === 0) {
+            s.wake.push({
+              x: s.x - Math.cos(s.angle) * 10 * s.size,
+              y: s.y - Math.sin(s.angle) * 10 * s.size,
+              age: 0
+            });
+            if (s.wake.length > 14) {
+              s.wake.shift();
+            }
+          }
+
+          // Draw subtle expanding wake ripples
+          for (let w = s.wake.length - 1; w >= 0; w--) {
+            const pt = s.wake[w];
+            pt.age += 0.022;
+            if (pt.age >= 1) {
+              s.wake.splice(w, 1);
+              continue;
+            }
+            const r = (4 + pt.age * 14) * s.size;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+            ctx.strokeStyle = particleColor;
+            ctx.globalAlpha = (1 - pt.age) * 0.16;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          // Draw minimal top-down boat geometry
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.angle);
+          ctx.scale(s.size, s.size);
+
+          // Hull shadow
+          ctx.globalAlpha = 0.08;
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.moveTo(14, 2);
+          ctx.quadraticCurveTo(2, 9, -12, 6);
+          ctx.lineTo(-14, 2);
+          ctx.lineTo(-12, -2);
+          ctx.quadraticCurveTo(2, -5, 14, 2);
+          ctx.closePath();
+          ctx.fill();
+
+          // Crisp white hull with subtle colored outline
+          ctx.globalAlpha = 0.96;
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = particleColor;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(14, 0);
+          ctx.quadraticCurveTo(2, 7.5, -11, 5);
+          ctx.lineTo(-13, 0);
+          ctx.lineTo(-11, -5);
+          ctx.quadraticCurveTo(2, -7.5, 14, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Minimal cabin detail
+          ctx.fillStyle = particleColor;
+          ctx.globalAlpha = 0.28;
+          ctx.beginPath();
+          ctx.roundRect(-6, -2.5, 8, 5, 2);
+          ctx.fill();
+
+          // Tiny bow line
+          ctx.globalAlpha = 0.55;
+          ctx.fillRect(4, -0.7, 5, 1.4);
+
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Main lightweight animation loop
+      function render() {
+        if (!isRunning) return;
+
+        time += 0.016;
+
+        // Crisp pure white background clear
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+
+        // First update & draw ships (and their subtle wakes)
+        updateAndDrawShips();
+
+        // Batched fillRect rendering for all water particles (ultra-low CPU/GPU load)
+        ctx.fillStyle = particleColor;
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath();
+
+        const halfSize = PARTICLE_SIZE * 0.5;
+        const pLen = particles.length;
+        const sLen = ships.length;
+
+        for (let i = 0; i < pLen; i++) {
+          const p = particles[i];
+
+          // Gentle random-like water current drift
+          const driftX = Math.sin(time * 0.9 + p.phase) * 3.5;
+          const driftY = Math.cos(time * 0.75 + p.phase * 1.1) * 3.5;
+          const homeX = p.ox + driftX;
+          const homeY = p.oy + driftY;
+
+          // Mouse / touch linear repulsion
+          if (pointer.active) {
+            const dx = p.x - pointer.x;
+            const dy = p.y - pointer.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < pointer.radiusSq && distSq > 0.01) {
+              const dist = Math.sqrt(distSq);
+              const force = (pointer.radius - dist) / pointer.radius;
+              const inv = 1 / dist;
+              p.vx += dx * inv * force * 2.2;
+              p.vy += dy * inv * force * 2.2;
+            }
+          }
+
+          // Ships gently parting the water particles as they pass through
+          for (let j = 0; j < sLen; j++) {
+            const s = ships[j];
+            const sdx = p.x - s.x;
+            const sdy = p.y - s.y;
+            const sDistSq = sdx * sdx + sdy * sdy;
+            if (sDistSq < s.wakeRadiusSq && sDistSq > 0.01) {
+              const sDist = Math.sqrt(sDistSq);
+              const sForce = (s.wakeRadius - sDist) / s.wakeRadius;
+              const sInv = 1 / sDist;
+              p.vx += sdx * sInv * sForce * 1.35;
+              p.vy += sdy * sInv * sForce * 1.35;
+            }
+          }
+
+          // Damped spring-back motion toward drifting home position
+          p.vx += (homeX - p.x) * 0.05;
+          p.vy += (homeY - p.y) * 0.05;
+          p.vx *= 0.86;
+          p.vy *= 0.86;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Fast batched rectangle draw
+          ctx.rect(p.x - halfSize, p.y - halfSize, PARTICLE_SIZE, PARTICLE_SIZE);
+        }
+
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        animationId = window.requestAnimationFrame(render);
+      }
+
+      function startLoop() {
+        if (isRunning) return;
+        isRunning = true;
+        animationId = window.requestAnimationFrame(render);
+      }
+
+      function stopLoop() {
+        isRunning = false;
+        if (animationId !== null) {
+          window.cancelAnimationFrame(animationId);
+          animationId = null;
+        }
+      }
+
+      // Pointer & Touch Events
+      window.addEventListener(
+        'mousemove',
+        function (e) {
+          pointer.x = e.clientX;
+          pointer.y = e.clientY;
+          pointer.active = true;
+        },
+        { passive: true }
+      );
+
+      window.addEventListener('mouseleave', function () {
+        pointer.active = false;
+      });
+
+      window.addEventListener(
+        'touchmove',
+        function (e) {
+          if (e.touches && e.touches.length > 0) {
+            pointer.x = e.touches[0].clientX;
+            pointer.y = e.touches[0].clientY;
+            pointer.active = true;
+          }
+        },
+        { passive: true }
+      );
+
+      window.addEventListener(
+        'touchstart',
+        function (e) {
+          if (e.touches && e.touches.length > 0) {
+            pointer.x = e.touches[0].clientX;
+            pointer.y = e.touches[0].clientY;
+            pointer.active = true;
+          }
+        },
+        { passive: true }
+      );
+
+      window.addEventListener('touchend', function () {
+        pointer.active = false;
+      });
+
+      // Pause automatically when tab is hidden to save CPU/battery
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          stopLoop();
+        } else {
+          startLoop();
+        }
+      });
+
+      // Debounced window resize handler
+      let resizeTimer = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 100);
+      });
+
+      // Color switcher controls
+      const colorDots = document.querySelectorAll('.color-dot');
+      const customColorInput = document.getElementById('customColor');
+
+      function setParticleColor(hex) {
+        particleColor = hex;
+        customColorInput.value = hex;
+        colorDots.forEach(function (dot) {
+          if (dot.dataset.color.toLowerCase() === hex.toLowerCase()) {
+            dot.classList.add('ring-2', 'ring-slate-300');
+          } else {
+            dot.classList.remove('ring-2', 'ring-slate-300');
+          }
+        });
+      }
+
+      colorDots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          setParticleColor(dot.dataset.color);
+        });
+      });
+
+      customColorInput.addEventListener('input', function (e) {
+        setParticleColor(e.target.value);
+      });
+
+      // Portfolio Photo Upload handler
+      const photoUpload = document.getElementById('photoUpload');
+      const portfolioPhoto = document.getElementById('portfolioPhoto');
+
+      photoUpload.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const reader = new FileReader();
+          reader.onload = function (event) {
+            if (event.target && typeof event.target.result === 'string') {
+              portfolioPhoto.src = event.target.result;
+            }
+          };
+          reader.readAsDataURL(file);
+        } catch (err) {
+          console.error('Could not load selected image:', err);
+        }
+      });
+
+      // Initialize on load
+      window.addEventListener('load', function () {
+        resize();
+        startLoop();
+      });
+    })();
+  </script>
+</body>
+</html>
